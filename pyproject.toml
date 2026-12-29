@@ -1,0 +1,11 @@
+[project]
+name = "gemma-infra"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["infra-atlas"]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+infra-atlas = { path = "../infra-atlas", editable = true }

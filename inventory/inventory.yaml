@@ -1,0 +1,75 @@
+schema_version: "1.0"
+
+locations:
+  house: {name: House, type: building}
+  office: {name: Office, type: room, parent: house}
+  observatory: {name: Observatory, type: building}
+  warm-room: {name: Warm Room, type: room, parent: observatory}
+  rack-001: {name: Rack, type: rack, parent: warm-room}
+
+assets:
+  wan-001:
+    name: Starlink WAN
+    type: wan_service
+    location: office
+
+  router-001:
+    name: Router-001
+    type: router
+    manufacturer: MikroTik
+    location: office
+
+  switch-001:
+    name: Switch-001
+    type: switch
+    location: office
+    notes: Reported as "edgeport". Manufacturer and model pending confirmation.
+
+  ap-001:
+    name: eero
+    type: access_point
+    location: office
+
+  boost-001:
+    name: Sonos Boost
+    type: network_bridge
+    manufacturer: Sonos
+    model: Boost
+    location: office
+
+  switch-002:
+    name: Switch-002
+    type: switch
+    manufacturer: TP-Link
+    location: rack-001
+    attributes:
+      port_count: 16
+      poe_capable: true
+
+connections:
+  connection-001:
+    type: network
+    layer: physical
+    endpoints: [{asset: wan-001}, {asset: router-001}]
+
+  connection-002:
+    type: network
+    layer: physical
+    endpoints: [{asset: router-001}, {asset: switch-001}]
+
+  connection-003:
+    type: network
+    layer: physical
+    endpoints: [{asset: router-001}, {asset: ap-001}]
+
+  connection-004:
+    type: network
+    layer: physical
+    endpoints: [{asset: router-001}, {asset: boost-001}]
+
+  connection-010:
+    type: network
+    layer: physical
+    medium: fiber
+    endpoints: [{asset: switch-001}, {asset: switch-002}]
+    notes: Approximately 2400 feet.
