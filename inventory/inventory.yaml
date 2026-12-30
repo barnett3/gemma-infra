@@ -23,12 +23,27 @@ assets:
     name: Switch-001
     type: switch
     location: office
-    notes: Reported as "edgeport". Manufacturer and model pending confirmation.
+    manufacturer: Ubiquiti
+    model: ES-10XP
+    notes: 8 cat6, 2 sfp, 1 poe out?
+    documents:
+      - type: photograph
+        file: docs/assets/switch-001/switch-001 edgeswitch.png
+        description: eero identification label
+        default: true
 
   ap-001:
     name: eero
     type: access_point
     location: office
+    manufacturer: eero
+    model: eero Pro 6E
+    serial_number: GGB1-UD22-2482-0XP2
+    documents:
+      - type: photograph
+        file: docs/assets/ap-001/identification.png
+        description: eero identification label
+        default: true
 
   boost-001:
     name: Sonos Boost
@@ -40,12 +55,19 @@ assets:
   switch-002:
     name: Switch-002
     type: switch
-    manufacturer: TP-Link
+    manufacturer: tp-link
+    model: TL-SG1218MP
     location: rack-001
     attributes:
       port_count: 16
       poe_capable: true
-
+    notes: 16 port poe plus 2 sfp ports. Fan is noisy.
+    documents:
+      - type: photograph
+        file: docs/assets/switch-002/switch-002 TL-SG1218MP.png
+        description: Switch-002 identification label
+        default: true
+        
 connections:
   connection-001:
     type: network

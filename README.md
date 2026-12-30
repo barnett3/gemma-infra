@@ -18,3 +18,21 @@ uv run infra-atlas validate inventory/inventory.yaml
 This project has its own environment and lockfile. The editable dependency picks
 up Python source edits on the next invocation. Run `uv sync` after dependency or
 package metadata changes and review any lockfile changes.
+
+## Asset photos
+
+Store originals in `docs/assets/<asset-id>/`. List each file under the asset's
+`documents` using paths relative to this repository. For example, inside an asset
+you could use the following entries.
+
+```yaml
+documents:
+  - type: photograph
+    file: docs/assets/example-001/label.png
+  - type: photograph
+    file: docs/assets/example-001/front.jpg
+    default: true
+```
+
+Move the flag to change the preferred image. Omit it everywhere to use the first
+photograph in YAML order. Keep photos containing identifiers private.
