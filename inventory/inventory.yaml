@@ -5,7 +5,14 @@ locations:
   office: {name: Office, type: room, parent: house}
   observatory: {name: Observatory, type: building}
   warm-room: {name: Warm Room, type: room, parent: observatory}
+  dome-room: {name: Dome Room, type: room, parent: observatory}
+  pier: {name: pier, type: pier, parent: dome-room}
+  cubby-001: {name: dome rm cubby, type: cubby, parent: dome-room}
+  cubby-002: {name: dome hatch cubby, type: cubby, parent: dome-room}
+  cubby-003: {name: cubby under dome rm, type: cubby, parent: dome-room}
   rack-001: {name: Rack, type: rack, parent: warm-room}
+  pole-001: {name: camera pole, type: pole, parent: observatory}
+  pole-002: {name: antenna pole, type: pole, parent: observatory}
 
 assets:
   wan-001:
@@ -115,29 +122,144 @@ assets:
     location: office
 
   switch-002:
-    name: Switch-002
+    name: obs rack switch
     type: switch
     manufacturer: tp-link
     model: TL-SG1218MP
     location: rack-001
-    interfaces:
-      management:
-        type: management
-        notes: On VLAN 3.
-        mac_address: "3C:64:CF:40:6C:60"
-        addresses:
-          - address: 192.168.3.67/24
-            assignment: dhcp
     attributes:
+      managed: false
       port_count: 16
       poe_capable: true
     notes: 16 port poe plus 2 sfp ports. Fan is noisy.
     documents:
       - type: photograph
         file: docs/assets/switch-002/switch-002 TL-SG1218MP.png
-        description: Switch-002 identification label
+        description: obs rack switch identification label
         default: true
-        
+
+  ap-002:
+    name: Observatory access point
+    type: access_point
+    manufacturer: TP-Link
+    model: TL-WA3001
+    location: rack-001
+    interfaces:
+      ethernet:
+        type: ethernet
+        notes: On VLAN 3.
+        mac_address: "3C:64:CF:40:6C:60"
+        addresses:
+          - address: 192.168.3.67/24
+            assignment: dhcp
+
+  usb-server-001:
+    name: pier silex
+    type: usb_device_server
+    manufacturer: Silex
+    model: DS-600
+    location: pier
+    hostname: DS600-REV
+    interfaces:
+      ethernet:
+        type: ethernet
+        notes: On VLAN 3.
+        mac_address: "84:25:3F:91:B0:99"
+        addresses:
+          - address: 192.168.3.142/24
+            assignment: dhcp_reserved
+
+  usb-server-002:
+    name: dome cubby silex
+    type: usb_device_server
+    manufacturer: Silex
+    model: DS-600
+    location: cubby-001
+    hostname: DS600-277CFA
+    interfaces:
+      ethernet:
+        type: ethernet
+        notes: On VLAN 3.
+        mac_address: "84:25:3F:27:7C:FA"
+        addresses:
+          - address: 192.168.3.147/24
+            assignment: dhcp_reserved
+
+  pdu-001:
+    name: APC Switched Rack PDU
+    type: power_distribution_unit
+    manufacturer: Schneider Electric
+    model: AP7900B
+    location: cubby-003
+    hostname: apc3AEE95
+    interfaces:
+      ethernet:
+        type: ethernet
+        notes: On VLAN 3.
+        mac_address: "28:29:86:3A:EE:95"
+        addresses:
+          - address: 192.168.3.144/24
+            assignment: dhcp_reserved
+
+
+
+
+  mount-001:
+    name: Astro-Physics telescope mount
+    type: telescope_mount
+    manufacturer: Astro-Physics
+    model: AP1200GTO-CP4
+    location: pier
+    hostname: GTOCP4_1147
+    interfaces:
+      ethernet:
+        type: ethernet
+        notes: On VLAN 3.
+        mac_address: "02:00:00:00:04:7B"
+        addresses:
+          - address: 192.168.3.140/24
+            assignment: unknown
+
+  nvr-001:
+    name: Alibi network video recorder
+    type: network_video_recorder
+    manufacturer: Alibi
+    model: ALI-NR043F-1-D
+    location: rack-001
+    hostname: null
+    notes: Hostname field was blank.
+    interfaces:
+      ethernet:
+        type: ethernet
+        notes: On VLAN 3.
+        mac_address: "64:25:5E:18:79:58"
+        addresses:
+          - address: 192.168.3.74/24
+            assignment: dhcp
+      camera-network:
+        type: network
+        notes: >-
+          Built-in PoE switch serves a separate 172.16.0.x camera network.
+          The configuration page shows 172.16.0.3, 172.16.0.4 and 172.16.0.5
+          in grayed-out slots. Only camera-001 is connected. Static addressing
+          on this network is suspected but unverified.
+        addresses: null
+
+  camera-001:
+    name: Alibi security camera
+    type: security_camera
+    manufacturer: Alibi
+    model: ALI-PB50-UAI-D
+    location: pole-001
+    interfaces:
+      network:
+        type: network
+        mac_address: null
+        addresses:
+          - address: 172.16.0.6
+            assignment: unknown
+            notes: Subnet mask unknown.
+
 connections:
   connection-001:
     type: network
@@ -168,3 +290,44 @@ connections:
       Approximately 2400 feet. Unverified hypothesis: switch-001 assigns all
       traffic arriving on the observatory fiber port to VLAN 3. Tagging on
       the fiber and router uplink has not been confirmed.
+
+  connection-011:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints: [{asset: switch-002, interface: null}, {asset: ap-002, interface: ethernet}]
+
+  connection-012:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints: [{asset: switch-002, interface: null}, {asset: usb-server-001, interface: ethernet}]
+
+  connection-013:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints: [{asset: switch-002, interface: null}, {asset: usb-server-002, interface: ethernet}]
+
+  connection-014:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints: [{asset: switch-002, interface: null}, {asset: pdu-001, interface: ethernet}]
+
+  connection-015:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints: [{asset: switch-002, interface: null}, {asset: mount-001, interface: ethernet}]
+
+  connection-016:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints: [{asset: switch-002, interface: null}, {asset: nvr-001, interface: ethernet}]
+
+  connection-017:
+    type: network
+    layer: logical
+    endpoints: [{asset: nvr-001, interface: camera-network}, {asset: camera-001, interface: network}]
