@@ -17,7 +17,54 @@ assets:
     name: Router-001
     type: router
     manufacturer: MikroTik
+    model: RB760iGS
+    serial_number: HD208529F3M
+    attributes:
+      routerboard: true
+      board_name: hEX S
+      revision: r2
+      firmware_type: mt7621L
+      factory_firmware: "6.48.6"
+      current_firmware: "6.48.6"
+      upgrade_firmware: "6.49.7"
     location: office
+    interfaces:
+      ether1:
+        type: ethernet
+        os_name: ether1-StarLink
+        mac_address: "18:FD:74:8D:E4:98"
+      ether2:
+        type: ethernet
+        os_name: ether2
+        mac_address: "18:FD:74:8D:E4:99"
+      ether3:
+        type: ethernet
+        os_name: ether3
+        mac_address: "18:FD:74:8D:E4:9A"
+      ether4:
+        type: ethernet
+        os_name: ether4
+        mac_address: "18:FD:74:8D:E4:9B"
+      ether5:
+        type: ethernet
+        os_name: ether5-House
+        mac_address: "18:FD:74:8D:E4:9C"
+      sfp1:
+        type: ethernet
+        os_name: sfp1
+        mac_address: "18:FD:74:8D:E4:9D"
+      vlan-2:
+        type: vlan
+        name: House
+        addresses:
+          - address: 192.168.2.1/24
+            assignment: unknown
+      vlan-3:
+        type: vlan
+        name: Observatory
+        addresses:
+          - address: 192.168.3.1/24
+            assignment: unknown
 
   switch-001:
     name: Switch-001
@@ -25,6 +72,13 @@ assets:
     location: office
     manufacturer: Ubiquiti
     model: ES-10XP
+    interfaces:
+      management:
+        type: management
+        mac_address: "68:D7:9A:43:70:F1"
+        addresses:
+          - address: 192.168.2.2/24
+            assignment: unknown
     notes: 8 cat6, 2 sfp, 1 poe out?
     documents:
       - type: photograph
@@ -33,11 +87,19 @@ assets:
         default: true
 
   ap-001:
-    name: eero
+    name: eero-office
     type: access_point
     location: office
     manufacturer: eero
     model: eero Pro 6E
+    interfaces:
+      network:
+        type: network
+        mac_address: "4C:01:43:EE:B3:E1"
+        addresses:
+          - address: 192.168.2.147/24
+            assignment: unknown
+            notes: Possibly static.
     serial_number: GGB1-UD22-2482-0XP2
     documents:
       - type: photograph
@@ -58,6 +120,14 @@ assets:
     manufacturer: tp-link
     model: TL-SG1218MP
     location: rack-001
+    interfaces:
+      management:
+        type: management
+        notes: On VLAN 3.
+        mac_address: "3C:64:CF:40:6C:60"
+        addresses:
+          - address: 192.168.3.67/24
+            assignment: dhcp
     attributes:
       port_count: 16
       poe_capable: true
@@ -72,26 +142,29 @@ connections:
   connection-001:
     type: network
     layer: physical
-    endpoints: [{asset: wan-001}, {asset: router-001}]
+    endpoints: [{asset: wan-001}, {asset: router-001, interface: ether1}]
 
   connection-002:
     type: network
     layer: physical
-    endpoints: [{asset: router-001}, {asset: switch-001}]
+    endpoints: [{asset: router-001, interface: ether5}, {asset: switch-001}]
 
   connection-003:
     type: network
     layer: physical
-    endpoints: [{asset: router-001}, {asset: ap-001}]
+    endpoints: [{asset: switch-001}, {asset: ap-001}]
 
   connection-004:
     type: network
     layer: physical
-    endpoints: [{asset: router-001}, {asset: boost-001}]
+    endpoints: [{asset: switch-001}, {asset: boost-001}]
 
   connection-010:
     type: network
     layer: physical
     medium: fiber
     endpoints: [{asset: switch-001}, {asset: switch-002}]
-    notes: Approximately 2400 feet.
+    notes: >-
+      Approximately 2400 feet. Unverified hypothesis: switch-001 assigns all
+      traffic arriving on the observatory fiber port to VLAN 3. Tagging on
+      the fiber and router uplink has not been confirmed.
