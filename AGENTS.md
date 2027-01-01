@@ -11,3 +11,5 @@
 For shared tooling and schema work, read ../infra-atlas/docs/decisions.md and
 ../infra-atlas/docs/roadmap.md first. Flag conflicts before changing direction.
 Update shared project status without including private inventory details.
+
+Review OPEN_ITEMS.md during inventory work. Add newly identified tasks and close resolved items when supported by evidence. Listed maintenance tasks do not authorize live changes.

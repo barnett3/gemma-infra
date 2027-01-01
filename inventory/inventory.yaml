@@ -1,11 +1,13 @@
 schema_version: "1.0"
 
 locations:
-  house: {name: House, type: building}
-  office: {name: Office, type: room, parent: house}
-  observatory: {name: Observatory, type: building}
-  warm-room: {name: Warm Room, type: room, parent: observatory}
-  dome-room: {name: Dome Room, type: room, parent: observatory}
+  house: {name: house, type: building}
+  office: {name: office, type: room, parent: house}
+  observatory: {name: observatory, type: building}
+  warm-room: {name: warm room, type: room, parent: observatory}
+  dome-room: {name: dome room, type: room, parent: observatory}
+  rotating-dome: {name: rotating dome, type: structure, parent: dome-room}
+  utility-room: {name: utility room, type: room, parent: warm-room}
   pier: {name: pier, type: pier, parent: dome-room}
   cubby-001: {name: dome rm cubby, type: cubby, parent: dome-room}
   cubby-002: {name: dome hatch cubby, type: cubby, parent: dome-room}
@@ -15,6 +17,91 @@ locations:
   pole-002: {name: antenna pole, type: pole, parent: observatory}
 
 assets:
+  patch-panel-001:
+    name: Observatory patch panel
+    type: patch_panel
+    location: rack-001
+    status: existing
+    attributes:
+      termination: feed-through
+      front_connector: female RJ45
+      rear_connector: female RJ45
+    notes: >-
+      Wall jacks have punch-down rear terminations.
+      Port assignments and wall jack routes await tracing. Existing switch-002
+      links summarize endpoints and may include intermediate cabling.
+
+  battery-bank-001:
+    name: Observatory batteries
+    type: battery_bank
+    location: utility-room
+
+  emergency-stop-001:
+    name: Dome automation emergency stop
+    type: emergency_stop
+    location: null
+    notes: >-
+      Observed incident: dome and hatch both stopped responding to control
+      inputs while the emergency stop was engaged. Response returned after
+      disengagement. Current state and exact control paths are unknown.
+
+  inverter-001:
+    name: Observatory inverter
+    type: inverter
+    location: utility-room
+    notes: >-
+      Normally supplies the observatory AC outlets from the batteries.
+      Generator operation and transfer behavior are unknown. Standard outlets
+      are grounded Type B duplex. Some include two 5 V USB-A charging ports,
+      currently unused by equipment. Individual locations remain to be surveyed.
+
+  inlet-001:
+    name: Rotating dome former lighting inlet
+    type: power_inlet
+    location: rotating-dome
+    status: existing
+    attributes:
+      connected: false
+    interfaces:
+      ac-in:
+        type: power_input
+        connector: null
+        notes: Locking style per reference image. Exact designation and ratings unknown.
+    notes: >-
+      Currently disconnected. Formerly connected to the dome light switch.
+      Before slip-ring battery charging, lighting required an extension cable
+      from a fixed dome room Type B receptacle to this inlet.
+
+  outlet-001:
+    name: Switched pier supply outlet
+    type: power_outlet
+    location: cubby-003
+    interfaces:
+      receptacle-a: {type: power_output, connector: type_b}
+      receptacle-b: {type: power_output, connector: type_b}
+    notes: >-
+      Grounded duplex. Which receptacle is occupied and whether both are
+      switched remain unconfirmed. USB charging ports at this location unknown.
+
+  wall-switch-001:
+    name: Pier supply wall switch
+    type: wall_switch
+    location: dome-room
+    notes: Allows the always-on pier supply to be switched off when away.
+
+  supply-001:
+    name: Adjustable pier power supply
+    type: power_supply
+    location: cubby-003
+    manufacturer: Pier-Tech
+
+  pier-001:
+    name: Adjustable height pier
+    type: adjustable_pier
+    manufacturer: Pier-Tech
+    model: Pier-Tech3
+    location: pier
+
   wan-001:
     name: Starlink WAN
     type: wan_service
@@ -85,7 +172,7 @@ assets:
         mac_address: "68:D7:9A:43:70:F1"
         addresses:
           - address: 192.168.2.2/24
-            assignment: unknown
+            assignment: dhcp_reserved
     notes: 8 cat6, 2 sfp, 1 poe out?
     documents:
       - type: photograph
@@ -139,7 +226,7 @@ assets:
         default: true
 
   ap-002:
-    name: Observatory access point
+    name: warm room access point
     type: access_point
     manufacturer: TP-Link
     model: TL-WA3001
@@ -151,6 +238,21 @@ assets:
         mac_address: "3C:64:CF:40:6C:60"
         addresses:
           - address: 192.168.3.67/24
+            assignment: dhcp
+
+  ap-003:
+    name: dome room access point
+    type: access_point
+    manufacturer: PakEdge
+    model: unknown
+    location: dome-room
+    interfaces:
+      ethernet:
+        type: ethernet
+        notes: On VLAN 3.
+        mac_address: "90:A7:C1:07:00:58"
+        addresses:
+          - address: 192.168.3.71/24
             assignment: dhcp
 
   usb-server-001:
@@ -331,3 +433,52 @@ connections:
     type: network
     layer: logical
     endpoints: [{asset: nvr-001, interface: camera-network}, {asset: camera-001, interface: network}]
+
+  connection-018:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints: [{asset: switch-002, interface: null}, {asset: ap-003, interface: ethernet}]
+
+  battery-inverter:
+    type: power
+    layer: physical
+    endpoints: [{asset: battery-bank-001}, {asset: inverter-001}]
+
+  pier-outlet-control:
+    type: control
+    layer: logical
+    endpoints: [{asset: wall-switch-001}, {asset: outlet-001}]
+    notes: Wall switch controls the outlet. Internal wiring not documented.
+
+  pier-supply-input:
+    cable_id: pwr-001
+    name: Pier supply input
+    type: power
+    layer: physical
+    endpoints: [{asset: outlet-001}, {asset: supply-001}]
+
+  pier-supply-output:
+    type: power
+    layer: physical
+    endpoints: [{asset: supply-001}, {asset: pier-001}]
+
+dependencies:
+  pier-outlet-normal-source:
+    type: power
+    dependent: outlet-001
+    requires:
+      all_of:
+        - asset: inverter-001
+        - asset: wall-switch-001
+          state: "on"
+    notes: Normal operation only. Generator mode unknown.
+  pier-supply-power:
+    type: power
+    dependent: supply-001
+    requires: {asset: outlet-001}
+  pier-height-power:
+    type: power
+    dependent: pier-001
+    requires: {asset: supply-001}
+    notes: Required for height adjustment.

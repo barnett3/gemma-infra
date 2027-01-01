@@ -1,4 +1,5 @@
 # Gemma infrastructure
+[Open items](OPEN_ITEMS.md) tracks inventory gaps, site visits and maintenance.
 
 Private repository for Gemma infrastructure records. Keep authoritative YAML in
 `inventory/`, hypothetical changes and failures in `scenarios/`, and supporting
