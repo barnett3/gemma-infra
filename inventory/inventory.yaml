@@ -4,7 +4,10 @@ locations:
   house: {name: house, type: building}
   office: {name: office, type: room, parent: house}
   observatory: {name: observatory, type: building}
+  deck: {name: Deck, type: deck, parent: observatory}
   warm-room: {name: warm room, type: room, parent: observatory}
+  desk-001: {name: Warm room desk area, type: area, parent: warm-room}
+  dome-wall-001: {name: Dome room wall, type: mounting_position, parent: dome-room}
   dome-room: {name: dome room, type: room, parent: observatory}
   rotating-dome: {name: rotating dome, type: structure, parent: dome-room}
   utility-room: {name: utility room, type: room, parent: warm-room}
@@ -27,9 +30,69 @@ assets:
       front_connector: female RJ45
       rear_connector: female RJ45
     notes: >-
-      Wall jacks have punch-down rear terminations.
-      Port assignments and wall jack routes await tracing. Existing switch-002
-      links summarize endpoints and may include intermediate cabling.
+      Interface IDs identify runs, not printed labels or positions. Only
+      known runs are listed. Panel and switch port numbers await tracing.
+    interfaces:
+      desk-a: {type: feed_through, connector: rj45}
+      desk-b: {type: feed_through, connector: rj45}
+      dome-a: {type: feed_through, connector: rj45}
+      cubby-a: {type: feed_through, connector: rj45}
+      pier-a: {type: feed_through, connector: rj45}
+      pier-b: {type: feed_through, connector: rj45}
+
+  eth-outlet-001:
+    name: Warm room desk Ethernet outlet
+    type: ethernet_outlet
+    location: desk-001
+    attributes: {mounting_position: wall under desk}
+    notes: Temporary laptop use. Jack A identifies the run currently used by gemma02.
+    interfaces:
+      jack-a: {type: feed_through, connector: {front: rj45, rear: punch_down}}
+      jack-b: {type: feed_through, connector: {front: rj45, rear: punch_down}}
+
+  eth-outlet-002:
+    name: Dome room wall Ethernet outlet
+    type: ethernet_outlet
+    location: dome-wall-001
+    notes: Occasional laptop use. No permanent device.
+    interfaces:
+      jack-a: {type: feed_through, connector: {front: rj45, rear: punch_down}}
+
+  eth-outlet-003:
+    name: Dome cubby Ethernet outlet
+    type: ethernet_outlet
+    location: cubby-001
+    notes: Serves ap-003.
+    interfaces:
+      jack-a: {type: feed_through, connector: {front: rj45, rear: punch_down}}
+
+  eth-outlet-004:
+    name: Pier Ethernet outlet
+    type: ethernet_outlet
+    location: pier
+    notes: Jack A identifies the mount run and B the Silex run. Physical labels unknown.
+    interfaces:
+      jack-a: {type: feed_through, connector: {front: rj45, rear: punch_down}}
+      jack-b: {type: feed_through, connector: {front: rj45, rear: punch_down}}
+
+  laptop-001:
+    name: gemma02
+    type: laptop
+    manufacturer: Dell
+    model: Precision M4800
+    location: desk-001
+    interfaces:
+      ethernet: {type: ethernet}
+    attributes:
+      current_position: on desk
+      operating_system: Windows 10
+      remote_access: [Tailscale, Microsoft Remote Desktop]
+    notes: >-
+      Portable. Sometimes used in the office connected to switch-001 instead.
+      Shared control dependency for telescope cameras, filter wheel, focuser,
+      mount and dome automation including the hatch. The mount uses the LAN.
+      Other devices use the Silex USB servers. Individual USB routes remain
+      to be mapped.
 
   battery-bank-001:
     name: Observatory batteries
@@ -52,13 +115,17 @@ assets:
     notes: >-
       Normally supplies the observatory AC outlets from the batteries.
       Generator operation and transfer behavior are unknown. Standard outlets
-      are grounded Type B duplex. Some include two 5 V USB-A charging ports,
+      are grounded Type B, including four-receptacle desk outlets. Some include two 5 V USB-A charging ports,
       currently unused by equipment. Individual locations remain to be surveyed.
 
-  inlet-001:
+  power-inlet-001:
     name: Rotating dome former lighting inlet
     type: power_inlet
     location: rotating-dome
+    documents:
+      - type: reference
+        file: docs/assets/power-inlet-001/example.png
+        description: Example connector only. Not a photograph of the installed inlet.
     status: existing
     attributes:
       connected: false
@@ -72,7 +139,7 @@ assets:
       Before slip-ring battery charging, lighting required an extension cable
       from a fixed dome room Type B receptacle to this inlet.
 
-  outlet-001:
+  power-outlet-001:
     name: Switched pier supply outlet
     type: power_outlet
     location: cubby-003
@@ -82,6 +149,97 @@ assets:
     notes: >-
       Grounded duplex. Which receptacle is occupied and whether both are
       switched remain unconfirmed. USB charging ports at this location unknown.
+
+  power-outlet-002:
+    name: Under-desk power outlet
+    type: power_outlet
+    location: desk-001
+    attributes: {mounting_position: under desk}
+    interfaces:
+      receptacle-a: {type: power_output, connector: type_b}
+      receptacle-b: {type: power_output, connector: type_b}
+      receptacle-c: {type: power_output, connector: type_b}
+      receptacle-d: {type: power_output, connector: type_b}
+
+  power-outlet-003:
+    name: Desk-level power outlet
+    type: power_outlet
+    location: desk-001
+    attributes: {mounting_position: desk level}
+    interfaces:
+      receptacle-a: {type: power_output, connector: type_b}
+      receptacle-b: {type: power_output, connector: type_b}
+      receptacle-c: {type: power_output, connector: type_b}
+      receptacle-d: {type: power_output, connector: type_b}
+
+  power-outlet-004:
+    name: Dome room wall power outlet
+    type: power_outlet
+    location: dome-wall-001
+    interfaces:
+      receptacle-a: {type: power_output, connector: type_b}
+      receptacle-b: {type: power_output, connector: type_b}
+
+  power-outlet-005:
+    name: Pier power outlet
+    type: power_outlet
+    location: pier
+    interfaces:
+      receptacle-a: {type: power_output, connector: type_b}
+      receptacle-b: {type: power_output, connector: type_b}
+
+  power-outlet-006:
+    name: Dome cubby power outlet
+    type: power_outlet
+    location: cubby-001
+    interfaces:
+      receptacle-a: {type: power_output, connector: type_b}
+      receptacle-b: {type: power_output, connector: type_b}
+
+  power-outlet-007:
+    name: Unswitched power outlet under dome room
+    type: power_outlet
+    location: cubby-003
+    attributes: {switched: false}
+    interfaces:
+      receptacle-a: {type: power_output, connector: type_b}
+      receptacle-b: {type: power_output, connector: type_b}
+
+  power-outlet-008:
+    name: Deck outlet 1
+    type: power_outlet
+    location: deck
+    attributes: {outdoor_rated: true}
+    interfaces:
+      receptacle-a: {type: power_output, connector: type_b}
+      receptacle-b: {type: power_output, connector: type_b}
+
+  power-outlet-009:
+    name: Deck outlet 2
+    type: power_outlet
+    location: deck
+    attributes: {outdoor_rated: true}
+    interfaces:
+      receptacle-a: {type: power_output, connector: type_b}
+      receptacle-b: {type: power_output, connector: type_b}
+
+  power-outlet-010:
+    name: Deck outlet 3
+    type: power_outlet
+    location: deck
+    attributes: {outdoor_rated: true}
+    interfaces:
+      receptacle-a: {type: power_output, connector: type_b}
+      receptacle-b: {type: power_output, connector: type_b}
+
+  power-outlet-011:
+    name: Deck outlet 4
+    type: power_outlet
+    location: deck
+    attributes: {outdoor_rated: true}
+    interfaces:
+      receptacle-a: {type: power_output, connector: type_b}
+      receptacle-b: {type: power_output, connector: type_b}
 
   wall-switch-001:
     name: Pier supply wall switch
@@ -94,6 +252,71 @@ assets:
     type: power_supply
     location: cubby-003
     manufacturer: Pier-Tech
+
+  supply-002:
+    name: Telescope equipment DC supply
+    type: power_supply
+    location: cubby-003
+    manufacturer: null
+    model: null
+    attributes: {nominal_voltage_v: 12, rated_current_a: 25}
+    notes: Approximately 20 years old as of January 2027.
+
+  supply-003:
+    name: Mount DC supply
+    type: power_supply
+    manufacturer: Alinco
+    model: null
+    location: null
+    attributes: {nominal_voltage_v: 12, output_voltage_v: 13.8}
+    notes: Possible model DM-530T. Verify against nameplate.
+
+  dc-block-001:
+    name: Custom telescope DC distribution block
+    type: distribution_block
+    location: pier
+    attributes:
+      nominal_voltage_v: 12
+      approximate_spare_unfused_jacks: 5
+    notes: >-
+      Mounted on mount-001 and moves with the telescope. Custom female jacks
+      accept homemade male-ended leads. Inline feeder fuse reported but unconfirmed.
+
+  dc-block-002:
+    name: Fused telescope distribution block
+    type: distribution_block
+    location: pier
+    notes: >-
+      Commercial block mounted on telescope. Individual automotive fuse
+      positions per output. Fuse values and physical positions unknown.
+    interfaces:
+      camera: {type: power_output}
+      focuser: {type: power_output}
+      usb-server: {type: power_output}
+
+  hatch-cable-001:
+    name: Temporary hatch motor backup cable
+    type: power_cable
+    notes: >-
+      Normally disconnected. Intended for a spare unfused custom block jack
+      and the hatch motor backup input when the hatch battery is weak.
+      Entanglement hazard from independent telescope and dome motion.
+      See scenarios/hatch-backup.md. No permanent supply path.
+
+  telescope-camera-001:
+    name: Telescope camera
+    type: imaging_camera
+    location: pier
+
+  filter-wheel-001:
+    name: Telescope filter wheel
+    type: filter_wheel
+    location: pier
+
+  focuser-001:
+    name: Telescope focuser
+    type: focuser
+    location: pier
 
   pier-001:
     name: Adjustable height pier
@@ -295,6 +518,8 @@ assets:
     location: cubby-003
     hostname: apc3AEE95
     interfaces:
+      port-01: {type: power_output, port_label: "1"}
+      port-08: {type: power_output, port_label: "8"}
       ethernet:
         type: ethernet
         notes: On VLAN 3.
@@ -403,7 +628,9 @@ connections:
     type: network
     layer: physical
     protocol: ethernet
-    endpoints: [{asset: switch-002, interface: null}, {asset: usb-server-001, interface: ethernet}]
+    endpoints:
+      - {asset: eth-outlet-004, interface: jack-b, side: front}
+      - {asset: usb-server-001, interface: ethernet}
 
   connection-013:
     type: network
@@ -421,7 +648,9 @@ connections:
     type: network
     layer: physical
     protocol: ethernet
-    endpoints: [{asset: switch-002, interface: null}, {asset: mount-001, interface: ethernet}]
+    endpoints:
+      - {asset: eth-outlet-004, interface: jack-a, side: front}
+      - {asset: mount-001, interface: ethernet}
 
   connection-016:
     type: network
@@ -438,7 +667,114 @@ connections:
     type: network
     layer: physical
     protocol: ethernet
-    endpoints: [{asset: switch-002, interface: null}, {asset: ap-003, interface: ethernet}]
+    endpoints:
+      - {asset: eth-outlet-003, interface: jack-a, side: front}
+      - {asset: ap-003, interface: ethernet}
+
+  laptop-desk:
+    type: network
+    layer: physical
+    protocol: ethernet
+    notes: Temporary desk connection.
+    endpoints:
+      - {asset: eth-outlet-001, interface: jack-a, side: front}
+      - {asset: laptop-001, interface: ethernet}
+
+  panel-desk-a:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: switch-002, interface: null}
+      - {asset: patch-panel-001, interface: desk-a, side: front}
+
+  fixed-desk-a:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: patch-panel-001, interface: desk-a, side: rear}
+      - {asset: eth-outlet-001, interface: jack-a, side: rear}
+
+  panel-desk-b:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: switch-002, interface: null}
+      - {asset: patch-panel-001, interface: desk-b, side: front}
+
+  fixed-desk-b:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: patch-panel-001, interface: desk-b, side: rear}
+      - {asset: eth-outlet-001, interface: jack-b, side: rear}
+
+  panel-dome-a:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: switch-002, interface: null}
+      - {asset: patch-panel-001, interface: dome-a, side: front}
+
+  fixed-dome-a:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: patch-panel-001, interface: dome-a, side: rear}
+      - {asset: eth-outlet-002, interface: jack-a, side: rear}
+
+  panel-cubby-a:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: switch-002, interface: null}
+      - {asset: patch-panel-001, interface: cubby-a, side: front}
+
+  fixed-cubby-a:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: patch-panel-001, interface: cubby-a, side: rear}
+      - {asset: eth-outlet-003, interface: jack-a, side: rear}
+
+  panel-pier-a:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: switch-002, interface: null}
+      - {asset: patch-panel-001, interface: pier-a, side: front}
+
+  fixed-pier-a:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: patch-panel-001, interface: pier-a, side: rear}
+      - {asset: eth-outlet-004, interface: jack-a, side: rear}
+
+  panel-pier-b:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: switch-002, interface: null}
+      - {asset: patch-panel-001, interface: pier-b, side: front}
+
+  fixed-pier-b:
+    type: network
+    layer: physical
+    protocol: ethernet
+    endpoints:
+      - {asset: patch-panel-001, interface: pier-b, side: rear}
+      - {asset: eth-outlet-004, interface: jack-b, side: rear}
 
   battery-inverter:
     type: power
@@ -448,7 +784,7 @@ connections:
   pier-outlet-control:
     type: control
     layer: logical
-    endpoints: [{asset: wall-switch-001}, {asset: outlet-001}]
+    endpoints: [{asset: wall-switch-001}, {asset: power-outlet-001}]
     notes: Wall switch controls the outlet. Internal wiring not documented.
 
   pier-supply-input:
@@ -456,29 +792,177 @@ connections:
     name: Pier supply input
     type: power
     layer: physical
-    endpoints: [{asset: outlet-001}, {asset: supply-001}]
+    endpoints: [{asset: power-outlet-001}, {asset: supply-001}]
 
   pier-supply-output:
     type: power
     layer: physical
     endpoints: [{asset: supply-001}, {asset: pier-001}]
 
+  pdu-input:
+    type: power
+    layer: physical
+    endpoints: [{asset: power-outlet-007}, {asset: pdu-001}]
+
+  telescope-supply-input:
+    type: power
+    layer: physical
+    endpoints: [{asset: pdu-001, interface: port-01}, {asset: supply-002}]
+
+  mount-supply-input:
+    type: power
+    layer: physical
+    endpoints: [{asset: pdu-001, interface: port-08}, {asset: supply-003}]
+
+  mount-supply-output:
+    type: power
+    layer: physical
+    endpoints: [{asset: supply-003}, {asset: mount-001}]
+
+  cubby-ap-input:
+    type: power
+    layer: physical
+    endpoints: [{asset: power-outlet-006}, {asset: ap-003}]
+
+  telescope-feeder:
+    name: Homemade through-floor DC feeder
+    type: power
+    layer: physical
+    verification: verified
+    endpoints: [{asset: supply-002}, {asset: dc-block-001}]
+    notes: >-
+      Owner confirmed the endpoints. An inline fuse is recalled but its
+      presence, location, holder model and fuse rating are unverified.
+      Eaton BK/HFB-R is a visual example only.
+
+  telescope-block-link:
+    type: power
+    layer: physical
+    endpoints: [{asset: dc-block-001}, {asset: dc-block-002}]
+
+  camera-fused-lead:
+    type: power
+    layer: physical
+    endpoints: [{asset: dc-block-002, interface: camera}, {asset: telescope-camera-001}]
+
+  focuser-fused-lead:
+    type: power
+    layer: physical
+    endpoints: [{asset: dc-block-002, interface: focuser}, {asset: focuser-001}]
+
+  usb-server-fused-lead:
+    type: power
+    layer: physical
+    endpoints: [{asset: dc-block-002, interface: usb-server}, {asset: usb-server-001}]
+
 dependencies:
   pier-outlet-normal-source:
     type: power
-    dependent: outlet-001
+    dependent: power-outlet-001
     requires:
       all_of:
         - asset: inverter-001
         - asset: wall-switch-001
           state: "on"
     notes: Normal operation only. Generator mode unknown.
+  power-outlet-002-normal-source:
+    type: power
+    dependent: power-outlet-002
+    requires: {asset: inverter-001}
+  power-outlet-003-normal-source:
+    type: power
+    dependent: power-outlet-003
+    requires: {asset: inverter-001}
+  power-outlet-004-normal-source:
+    type: power
+    dependent: power-outlet-004
+    requires: {asset: inverter-001}
+  power-outlet-005-normal-source:
+    type: power
+    dependent: power-outlet-005
+    requires: {asset: inverter-001}
+  power-outlet-006-normal-source:
+    type: power
+    dependent: power-outlet-006
+    requires: {asset: inverter-001}
+  power-outlet-007-normal-source:
+    type: power
+    dependent: power-outlet-007
+    requires: {asset: inverter-001}
   pier-supply-power:
     type: power
     dependent: supply-001
-    requires: {asset: outlet-001}
+    requires: {asset: power-outlet-001}
   pier-height-power:
     type: power
     dependent: pier-001
     requires: {asset: supply-001}
     notes: Required for height adjustment.
+
+  mount-laptop-control:
+    type: control
+    dependent: mount-001
+    requires: {asset: laptop-001}
+    notes: Applies to computer control over the LAN, independent of mount power.
+
+  power-outlet-008-normal-source:
+    type: power
+    dependent: power-outlet-008
+    requires: {asset: inverter-001}
+  power-outlet-009-normal-source:
+    type: power
+    dependent: power-outlet-009
+    requires: {asset: inverter-001}
+  power-outlet-010-normal-source:
+    type: power
+    dependent: power-outlet-010
+    requires: {asset: inverter-001}
+  power-outlet-011-normal-source:
+    type: power
+    dependent: power-outlet-011
+    requires: {asset: inverter-001}
+  pdu-001-power:
+    type: power
+    dependent: pdu-001
+    requires: {asset: power-outlet-007}
+  supply-002-power:
+    type: power
+    dependent: supply-002
+    requires: {asset: pdu-001, interface: port-01, state: "on"}
+  supply-003-power:
+    type: power
+    dependent: supply-003
+    requires: {asset: pdu-001, interface: port-08, state: "on"}
+  mount-001-power:
+    type: power
+    dependent: mount-001
+    requires: {asset: supply-003}
+  ap-003-power:
+    type: power
+    dependent: ap-003
+    requires: {asset: power-outlet-006}
+  telescope-camera-001-power:
+    type: power
+    dependent: telescope-camera-001
+    requires: {asset: dc-block-002, interface: camera}
+  filter-wheel-001-power:
+    type: power
+    dependent: filter-wheel-001
+    requires: {asset: supply-002}
+  focuser-001-power:
+    type: power
+    dependent: focuser-001
+    requires: {asset: dc-block-002, interface: focuser}
+  usb-server-001-power:
+    type: power
+    dependent: usb-server-001
+    requires: {asset: dc-block-002, interface: usb-server}
+  custom-block-power:
+    type: power
+    dependent: dc-block-001
+    verification: verified
+    requires: {asset: supply-002}
+  fused-block-power:
+    type: power
+    dependent: dc-block-002
+    requires: {asset: dc-block-001}
